@@ -18,19 +18,8 @@ Open-source project management and Kanban board platform built for speed and sim
 | **Source** | [https://github.com/usekaneo/kaneo](https://github.com/usekaneo/kaneo) |
 | **Website** | [https://kaneo.app/](https://kaneo.app/) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
-
-## Parts
-
-| Service | Image | Role | |
-|---|---|---|---|
-| **kaneo** | `ghcr.io/daemonless/kaneo:${KANEO_TAG:-latest}` |  | [docs](https://github.com/daemonless/kaneo) |
-| **postgres** | `ghcr.io/daemonless/postgres:18` |  | [docs](https://github.com/daemonless/postgres) |
-
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -337,7 +326,22 @@ OPTION from=ghcr.io/daemonless/kaneo:${tag}
 ```
 
 Save the files above, then run `appjail-director up`.
+
+### Fjord
+
+Install and manage **Kaneo** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install kaneo
+```
 Open `http://<server>:5173` from another machine (the server's own browser can't use a published port).
+
+## Parts
+
+| Service | Image | Role | |
+|---|---|---|---|
+| **kaneo** | `ghcr.io/daemonless/kaneo:${KANEO_TAG:-latest}` |  | [docs](https://github.com/daemonless/kaneo) |
+| **postgres** | `ghcr.io/daemonless/postgres:18` |  | [docs](https://github.com/daemonless/postgres) |
 
 ## Parameters
 
@@ -369,6 +373,11 @@ Open `http://<server>:5173` from another machine (the server's own browser can't
 | Port | Protocol | Description |
 |------|----------|-------------|
 | `5173` | TCP | Web UI |
+
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
