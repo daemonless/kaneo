@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-11T00:14:35Z",
+  "generated": "2026-12-13T23:03:34Z",
   "image": "kaneo",
   "tags": {
     "latest": {
-      "app_version": "2.52.0",
+      "app_version": "2.53.0",
       "arch": "amd64",
-      "generated": "2026-12-11T00:13:30Z",
+      "generated": "2026-12-13T23:02:45Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -381,7 +381,7 @@
               "BSD2CLAUSE"
             ],
             "name": "nginx",
-            "version": "1.30.8_1,3"
+            "version": "1.30.9_1,3"
           },
           {
             "licenses": [
@@ -1630,7 +1630,7 @@
           {
             "name": "kaneo",
             "purl": "",
-            "version": "2.52.0"
+            "version": "2.53.0"
           },
           {
             "name": "kleur",
