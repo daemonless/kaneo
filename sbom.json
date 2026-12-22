@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-13T23:03:34Z",
+  "generated": "2026-12-22T11:55:46Z",
   "image": "kaneo",
   "tags": {
-    "latest": {
+    "latest-amd64": {
       "app_version": "2.53.0",
       "arch": "amd64",
-      "generated": "2026-12-13T23:02:45Z",
+      "generated": "2026-12-22T11:54:50Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -388,7 +388,7 @@
               "MIT"
             ],
             "name": "node24",
-            "version": "24.22.3"
+            "version": "24.24.0"
           },
           {
             "licenses": [
