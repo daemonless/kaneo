@@ -5,11 +5,11 @@
 # --------------------------------------------------------------------------
 
 ARG BASE_VERSION=15
-
-# --- Stage 1: Builder ---
-FROM ghcr.io/daemonless/base-exec:${BASE_VERSION} AS builder
-
 ARG FREEBSD_ARCH=amd64
+
+# --- Stage 1a: amd64 Builder (builds from source) ---
+FROM ghcr.io/daemonless/base-exec:${BASE_VERSION} AS builder-amd64
+
 ARG BUILDER_PACKAGES="node24 npm-node24 git-lite jq ca_root_nss"
 ARG UPSTREAM_URL="https://api.github.com/repos/usekaneo/kaneo/releases/latest"
 ARG UPSTREAM_JQ=".tag_name"
@@ -89,7 +89,21 @@ RUN mkdir -p /app/apps/api /app/packages/typescript-config /app/packages/libs \
     cd /app/apps/api && \
     node -e "const fs=require('fs');for(const m of ['bcryptjs','hono','pg','drizzle-orm','better-auth','ioredis','valibot','octokit','@modelcontextprotocol/sdk']){fs.accessSync('node_modules/'+m+'/package.json')}for(const m of ['email','permissions','importers']){fs.accessSync('node_modules/@kaneo/'+m+'/dist/index.js')}" && \
     node --input-type=module -e "import { registerTools } from '@kaneo/mcp/tools'; if (typeof registerTools !== 'function') process.exit(1)" && \
-    chmod -R a+rX /app /build/apps/web/dist
+    mkdir -p /usr/share/nginx /etc/nginx/conf.d /docker-entrypoint.d && \
+    cp -R /build/apps/web/dist /usr/share/nginx/html && \
+    cp /build/apps/web/nginx.main.conf /etc/nginx/nginx.conf && \
+    cp /build/apps/web/nginx.kaneo.conf /etc/nginx/conf.d/default.conf && \
+    cp /build/apps/web/runtime-storage.sh /docker-entrypoint.d/05-kaneo-runtime-storage.sh && \
+    cp /build/apps/web/env.sh /docker-entrypoint.d/env.sh && \
+    cp /build/apps/web/env.awk /docker-entrypoint.d/env.awk && \
+    chmod -R a+rX /app /usr/share/nginx/html
+
+# --- Stage 1b: aarch64 Builder (copies arch-independent JS/static assets from published amd64 image) ---
+# rolldown/lightningcss/tailwindcss-oxide have no freebsd-arm64 npm bindings and WASI deadlocks on FreeBSD arm64;
+# the runtime payload (/app + /usr/share/nginx/html) is pure JS and static files.
+FROM --platform=freebsd/amd64 ghcr.io/daemonless/kaneo:latest AS builder-aarch64
+
+FROM builder-${FREEBSD_ARCH} AS builder
 
 # --- Stage 2: Runtime ---
 FROM ghcr.io/daemonless/base-exec:${BASE_VERSION}
@@ -131,12 +145,12 @@ RUN pkg update && \
 WORKDIR /app
 
 COPY --from=builder --chown=bsd:bsd /app /app
-COPY --from=builder --chown=bsd:bsd /build/apps/web/dist /usr/share/nginx/html
-COPY --from=builder /build/apps/web/nginx.main.conf /etc/nginx/nginx.conf
-COPY --from=builder --chown=bsd:bsd /build/apps/web/nginx.kaneo.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder --chown=bsd:bsd /build/apps/web/runtime-storage.sh /docker-entrypoint.d/05-kaneo-runtime-storage.sh
-COPY --from=builder --chown=bsd:bsd /build/apps/web/env.sh /docker-entrypoint.d/env.sh
-COPY --from=builder --chown=bsd:bsd /build/apps/web/env.awk /docker-entrypoint.d/env.awk
+COPY --from=builder --chown=bsd:bsd /usr/share/nginx/html /usr/share/nginx/html
+COPY --from=builder /etc/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder --chown=bsd:bsd /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder --chown=bsd:bsd /docker-entrypoint.d/05-kaneo-runtime-storage.sh /docker-entrypoint.d/05-kaneo-runtime-storage.sh
+COPY --from=builder --chown=bsd:bsd /docker-entrypoint.d/env.sh /docker-entrypoint.d/env.sh
+COPY --from=builder --chown=bsd:bsd /docker-entrypoint.d/env.awk /docker-entrypoint.d/env.awk
 
 COPY root/ /
 
